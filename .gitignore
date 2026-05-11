@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Data (optional - uncomment if you don't want to commit large files)
+# data/raw/
+# data/processed/
+
+# Results (optional)
+# results/models/*.pkl
+
+# Report drafts (keep only final)
+report/*.aux
+report/*.log
+report/*.out
+report/*.synctex.gz

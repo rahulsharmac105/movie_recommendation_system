@@ -1,6 +1,6 @@
 Method,Family,RMSE,RMSE_std,MAE,MAE_std,Fit Time (s),CV Folds
-KNNBaseline (item),Memory-based CF,0.9153,0.0051,0.718,0.0043,0.6618,5
-SVD++,Implicit-feedback MF,0.9171,0.0041,0.7195,0.0029,19.7864,5
-SVD (Funk-SVD),Matrix factorisation,0.9348,0.0021,0.7372,0.0021,0.4955,5
-NMF,Non-negative MF,0.9675,0.0059,0.7522,0.0033,1.5728,5
-PLSA (K=15),Probabilistic generative,1.0062,0.005,0.7902,0.0031,3.1455,5
+KNNBaseline (item),Memory-based CF,0.9155,0.0038,0.7182,0.0033,1.53,5
+SVD++,Implicit-feedback MF,0.9171,0.0041,0.7195,0.0029,16.8367,5
+SVD (Funk-SVD),Matrix factorisation,0.9334,0.0038,0.7362,0.0031,0.5681,5
+NMF,Non-negative MF,0.9694,0.0038,0.754,0.0034,1.8218,5
+PLSA (K=15),Probabilistic generative,1.0062,0.005,0.7902,0.0031,2.2466,5

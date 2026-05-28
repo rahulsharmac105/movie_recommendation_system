@@ -1,9 +1,74 @@
 {
-  "algorithm": "KNNBaseline_item",
-  "rmse": 0.915302443719072,
-  "rmse_std": 0.00510900825393672,
-  "mae": 0.7179961377653563,
-  "mae_std": 0.004296940402972366,
-  "fit_time": 0.6617919921875,
-  "cv_folds": 5
+  "KNNBasic_user": {
+    "algorithm": "KNNBasic_user",
+    "params": {},
+    "rmse": 1.0000585175060466,
+    "rmse_std": 0.0034514221797710197,
+    "mae": 0.7909010624921589,
+    "mae_std": 0.004164560419281586,
+    "fit_time": 1.042287015914917,
+    "test_time": 1.6699273109436035,
+    "total_time": 14.037739038467407,
+    "cv_folds": 5
+  },
+  "KNNBasic_item": {
+    "algorithm": "KNNBasic_item",
+    "params": {},
+    "rmse": 0.9915641333230092,
+    "rmse_std": 0.006561872824693927,
+    "mae": 0.7801830932770024,
+    "mae_std": 0.00486823258376056,
+    "fit_time": 1.3698555469512939,
+    "test_time": 1.9619704246520997,
+    "total_time": 17.15556049346924,
+    "cv_folds": 5
+  },
+  "KNNMeans_user": {
+    "algorithm": "KNNMeans_user",
+    "params": {},
+    "rmse": 0.9371991526746382,
+    "rmse_std": 0.0033741088427691854,
+    "mae": 0.7300461088274918,
+    "mae_std": 0.0029774866053605318,
+    "fit_time": 1.066050910949707,
+    "test_time": 1.792166519165039,
+    "total_time": 14.76501989364624,
+    "cv_folds": 5
+  },
+  "KNNMeans_item": {
+    "algorithm": "KNNMeans_item",
+    "params": {},
+    "rmse": 0.9199483039926056,
+    "rmse_std": 0.0031720549787081845,
+    "mae": 0.719609694516717,
+    "mae_std": 0.0026021750232518327,
+    "fit_time": 1.352603816986084,
+    "test_time": 2.0624755859375,
+    "total_time": 17.545818328857422,
+    "cv_folds": 5
+  },
+  "KNNBaseline_user": {
+    "algorithm": "KNNBaseline_user",
+    "params": {},
+    "rmse": 0.9214526138474166,
+    "rmse_std": 0.0036259262133553185,
+    "mae": 0.7210342412647464,
+    "mae_std": 0.0030568450898425374,
+    "fit_time": 1.0344335556030273,
+    "test_time": 2.0203174114227296,
+    "total_time": 15.763615369796753,
+    "cv_folds": 5
+  },
+  "KNNBaseline_item": {
+    "algorithm": "KNNBaseline_item",
+    "params": {},
+    "rmse": 0.9154656591100157,
+    "rmse_std": 0.0038104268805840293,
+    "mae": 0.7181721542003705,
+    "mae_std": 0.0032689646745792666,
+    "fit_time": 1.344179391860962,
+    "test_time": 2.3245898723602294,
+    "total_time": 18.812697410583496,
+    "cv_folds": 5
+  }
 }

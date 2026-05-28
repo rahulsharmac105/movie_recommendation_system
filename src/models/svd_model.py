@@ -1,65 +1,85 @@
 """
 SVD-based recommendation model
+================================
+
+IMPORTANT — DEPRECATED
+-----------------------
+This file is an early naive baseline that applies truncated SVD to the *full*
+user-movie matrix after filling unobserved entries with zero.  That approach is
+mathematically incorrect for collaborative filtering: zero-filling biases the
+decomposition, producing inflated RMSE (~1.08 on MovieLens-100K).
+
+For the CORRECT Funk-SVD implementation used in the final report evaluation
+(RMSE = 0.9348 under 5-fold CV), please use:
+
+    from src.models.surprise_models import SurpriseModel
+    model = SurpriseModel('SVD', n_factors=20)
+    results = model.cross_validate('data/raw/u.data', cv=5)
+
+This file is kept for pedagogical reference alongside notebook 03.
 """
 
 import numpy as np
+import pandas as pd
 from scipy.sparse.linalg import svds
-from sklearn.decomposition import TruncatedSVD
+import warnings
+
+warnings.warn(
+    "svd_model.py uses a naive zero-filled SVD baseline.  "
+    "Use src.models.surprise_models.SurpriseModel instead.",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 class SVDRecommender:
     """
-    Movie recommender using Singular Value Decomposition
+    DEPRECATED — naive truncated SVD on a zero-filled user-movie matrix.
+    Kept as a pedagogical baseline; do NOT use for reported results.
+    See src/models/surprise_models.py for the correct CF implementation.
     """
-    
+
     def __init__(self, n_factors=20):
-        """
-        Initialize SVD recommender
-        
-        Args:
-            n_factors: Number of latent factors
-        """
         self.n_factors = n_factors
         self.user_factors = None
-        self.movie_factors = None
-        self.mean_rating = None
-        
-    def fit(self, user_movie_matrix):
+        self.item_factors = None
+        self.sigma = None
+        self.user_mean = None
+
+    def fit(self, ratings_matrix):
         """
-        Fit SVD model to user-movie matrix
-        
+        Fit SVD on the (mean-centred, zero-filled) user-movie matrix.
+
         Args:
-            user_movie_matrix: User-movie rating matrix (users � movies)
+            ratings_matrix: Dense numpy array or DataFrame (users x movies)
         """
-        # Fill NaN with 0 for SVD
-        matrix = user_movie_matrix.fillna(0).values
-        
-        # Calculate mean rating
-        self.mean_rating = np.mean(matrix[matrix > 0])
-        
-        # Center the matrix
-        matrix_centered = matrix - self.mean_rating
-        
-        # Perform SVD
-        U, sigma, Vt = svds(matrix_centered, k=self.n_factors)
-        
-        # Store factors
-        self.user_factors = U
-        self.sigma = np.diag(sigma)
-        self.movie_factors = Vt.T
-        
-    def predict(self):
-        """
-        Predict ratings for all user-movie pairs
-        
-        Returns:
-            Predicted ratings matrix
-        """
-        predictions = np.dot(np.dot(self.user_factors, self.sigma), 
-                            self.movie_factors.T)
-        predictions += self.mean_rating
-        
-        # Clip predictions to valid rating range [1, 5]
-        predictions = np.clip(predictions, 1, 5)
-        
-        return predictions
+        if hasattr(ratings_matrix, 'values'):
+            matrix = ratings_matrix.values.astype(float)
+        else:
+            matrix = ratings_matrix.astype(float)
+
+        self.user_mean = np.nanmean(matrix, axis=1, keepdims=True)
+        centred = np.where(np.isnan(matrix), 0, matrix - self.user_mean)
+
+        k = min(self.n_factors, min(centred.shape) - 1)
+        U, sigma, Vt = svds(centred, k=k)
+        # svds returns in ascending order — reverse for descending
+        idx = np.argsort(sigma)[::-1]
+        self.user_factors = U[:, idx]
+        self.sigma = sigma[idx]
+        self.item_factors = Vt[idx, :]
+        return self
+
+    def predict(self, user_idx, item_idx):
+        """Predict rating for (user_idx, item_idx) using reconstructed matrix."""
+        if self.user_factors is None:
+            raise RuntimeError("Call fit() before predict().")
+        pred = (self.user_factors[user_idx]
+                * self.sigma
+                @ self.item_factors[:, item_idx])
+        pred += self.user_mean[user_idx, 0]
+        return float(np.clip(pred, 1, 5))
+
+    def reconstruct(self):
+        """Return the full reconstructed rating matrix (users x movies)."""
+        return (self.user_factors * self.sigma) @ self.item_factors + self.user_mean

@@ -28,31 +28,47 @@ def plot_rating_distribution(ratings_df, save_path=None):
     plt.show()
 
 
-def plot_model_comparison(results_dict, save_path=None):
+def plot_model_comparison(results_dict, metric='rmse', save_path=None):
     """
-    Plot comparison of different models
-    
+    Plot comparison of different models. Supports any number of models.
+
     Args:
-        results_dict: Dictionary with model names as keys and RMSE as values
-        save_path: Path to save figure (optional)
+        results_dict: Dictionary mapping model name → metric value (float),
+                      OR model name → dict with keys 'rmse', 'mae', etc.
+        metric      : Which metric to plot when values are dicts (default 'rmse')
+        save_path   : Path to save figure (optional)
     """
-    plt.figure(figsize=(10, 6))
+    # Support both flat {name: float} and nested {name: {rmse: ..., mae: ...}}
     models = list(results_dict.keys())
-    rmse_values = list(results_dict.values())
-    
-    bars = plt.bar(models, rmse_values, color=['coral', 'steelblue'])
-    plt.title('Model Comparison - RMSE', fontsize=14, fontweight='bold')
-    plt.ylabel('RMSE (Lower is Better)', fontsize=12)
-    plt.xlabel('Model', fontsize=12)
-    plt.grid(axis='y', alpha=0.3)
-    
-    # Add value labels on bars
-    for bar in bars:
-        height = bar.get_height()
-        plt.text(bar.get_x() + bar.get_width()/2., height,
-                f'{height:.4f}',
-                ha='center', va='bottom', fontsize=11)
-    
+    values = []
+    for v in results_dict.values():
+        if isinstance(v, dict):
+            values.append(float(v.get(metric, v.get('RMSE', 0))))
+        else:
+            values.append(float(v))
+
+    # Generate a distinct colour palette regardless of how many models there are
+    palette = plt.cm.tab10.colors          # 10 visually distinct colours
+    colours = [palette[i % len(palette)] for i in range(len(models))]
+
+    fig, ax = plt.subplots(figsize=(max(8, len(models) * 1.6), 6))
+    bars = ax.bar(models, values, color=colours, edgecolor='white', linewidth=0.8)
+
+    ax.set_title(f'Model Comparison — {metric.upper()} (lower is better)',
+                 fontsize=14, fontweight='bold')
+    ax.set_ylabel(metric.upper(), fontsize=12)
+    ax.set_xlabel('Model', fontsize=12)
+    ax.grid(axis='y', alpha=0.3)
+    plt.xticks(rotation=20, ha='right')
+
+    # Value labels on top of each bar
+    for bar, val in zip(bars, values):
+        ax.text(bar.get_x() + bar.get_width() / 2.0,
+                bar.get_height() + 0.002,
+                f'{val:.4f}',
+                ha='center', va='bottom', fontsize=10)
+
+    plt.tight_layout()
     if save_path:
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
     plt.show()

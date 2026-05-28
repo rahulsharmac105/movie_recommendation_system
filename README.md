@@ -59,7 +59,23 @@ Movie_recommendation/
 
 ## Setup
 
-### 1. Install dependencies
+### 1. Recommended environment (fully tested)
+
+`scikit-surprise` requires a C compiler and works most reliably under
+**Python 3.10 or 3.11**.  The easiest cross-platform install is via conda:
+
+```bash
+conda create -n recsys python=3.10
+conda activate recsys
+conda install -c conda-forge scikit-surprise numpy pandas scikit-learn scipy matplotlib seaborn jupyter
+```
+
+**Windows / Python 3.12 note:** `pip install scikit-surprise` requires
+Microsoft Visual C++ Build Tools 14.0+.  If you see a compiler error,
+use the conda route above or install the build tools from
+<https://visualstudio.microsoft.com/visual-cpp-build-tools/>.
+
+Alternatively, install from `requirements.txt` in a Python 3.10/3.11 venv:
 
 ```bash
 pip install -r requirements.txt
@@ -79,6 +95,18 @@ data/raw/u.user    # User demographics (pipe-separated)
 ```
 
 ---
+
+## One-Click Reproduction
+
+To regenerate all results and figures from scratch without opening Jupyter:
+
+```bash
+python run_experiments.py
+```
+
+This script runs every model (including baseline), saves per-algorithm JSON files
+to `results/metrics/`, writes `comparison_all5.csv`, and produces
+`results/figures/comparison.png`.
 
 ## Running the Notebooks
 
@@ -120,9 +148,10 @@ print(f"RMSE: {results['rmse']:.4f}")
 df = run_all_algorithms('data/raw/u.data', cv=5)
 print(df)
 
-# PLSA
+# PLSA  (returns a dict, not a tuple)
 from src.models.plsa_model import PLSA, plsa_cross_validate
-rmse, mae = plsa_cross_validate('data/raw/u.data', n_aspects=15, cv=5)
+res = plsa_cross_validate('data/raw/u.data', n_aspects=15, cv=5)
+print(f"PLSA RMSE: {res['rmse']:.4f}  MAE: {res['mae']:.4f}")
 ```
 
 ---
@@ -139,8 +168,17 @@ All results stored in `results/metrics/`. Key files:
 
 ---
 
-## Notes
+## Reproducibility Notes
 
-- All experiments use 5-fold cross-validation with `random_state=42`
-- Rating scale: 1–5 (MovieLens-100K)
-- Figures are automatically saved to `results/figures/` and copied to `report/figures/`
+- **PLSA** 5-fold CV uses `numpy.random.RandomState(42)` for fold shuffling and EM
+  initialisation — fully deterministic on any Python version.
+- **Surprise-based models** (SVD, NMF, SVD++, KNNBaseline) use an explicit
+  `KFold(n_splits=5, random_state=42, shuffle=True)` splitter and
+  `random_state=42` passed to each matrix-factorisation algorithm constructor —
+  results should be identical across runs on the same Surprise version.
+- Rating scale: 1–5 (MovieLens-100K integers).
+- Final reported results come from `surprise_models.py` and `plsa_model.py`.
+  The deprecated `svd_model.py` and `nmf_model.py` files contain naive dense-matrix
+  baselines kept for pedagogical reference only — do **not** use them for reported
+  metrics.
+- Figures are automatically saved to `results/figures/`.

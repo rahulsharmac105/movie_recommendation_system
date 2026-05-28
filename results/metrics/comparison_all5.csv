@@ -1,0 +1,6 @@
+Algorithm,RMSE,RMSE_std,MAE,MAE_std,Fit_Time_s,CV_Folds,Notes
+KNNBaseline_item,0.9153,0.0051,0.7180,0.0043,0.662,5,Item-based KNN with ALS baseline; Pearson-baseline similarity
+SVDpp,0.9171,0.0041,0.7195,0.0029,19.786,5,Funk-SVD extended with implicit feedback; n_factors=20
+SVD,0.9348,0.0021,0.7372,0.0021,0.496,5,Funk-SVD matrix factorisation with SGD; n_factors=20
+NMF,0.9675,0.0059,0.7522,0.0033,1.573,5,Non-negative matrix factorisation; multiplicative updates; n_factors=20
+PLSA,1.0072,0.0051,0.7917,0.0036,3.469,5,Probabilistic Latent Semantic Analysis; EM algorithm; K=15 aspects

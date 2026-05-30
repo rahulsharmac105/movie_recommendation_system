@@ -1,0 +1,7 @@
+Method,Family,RMSE,RMSE_std,MAE,MAE_std,Coverage (%),Fit Time (s)
+KNNBaseline (item),Memory-based CF,0.9155,0.0038,0.7182,0.0033,100.0,1.423
+SVD++,Implicit-feedback MF,0.9199,0.0037,0.7223,0.0031,100.0,15.2672
+SVD (Funk-SVD),Matrix factorisation,0.9334,0.0038,0.7362,0.0031,100.0,0.5681
+NMF,Non-negative MF,0.9694,0.0038,0.754,0.0034,100.0,1.8218
+PLSA (K=15),Probabilistic generative,1.0062,0.005,0.7902,0.0031,100.0,2.4586
+PMF,Probabilistic MF,0.946,0.0,0.7424,0.0,99.84,67.91

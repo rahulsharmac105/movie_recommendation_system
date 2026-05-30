@@ -151,10 +151,10 @@ def evaluate_top_n(
     score_fn(user_id, item_id) -> predicted score (already clipped is fine).
 
     For each user that has at least one relevant test item:
-      candidates = relevant test items
-                   + n_negative items the user did NOT rate in training
-      (same RNG seed => identical candidates for every model).
-    Items are ranked by score_fn; top-k feeds the ranking metrics.
+      candidates = shuffled(relevant test items
+                   + n_negative items the user did NOT rate in training)
+      Ties are broken randomly so constant-score models such as GlobalMean
+      do not receive an unfair advantage from candidate ordering.
 
     Returns (mean_metrics_dict, all_user_recommendations) where
     mean_metrics_dict has Precision@K, Recall@K, NDCG@K, HitRate@K, Coverage@K.
@@ -185,18 +185,33 @@ def evaluate_top_n(
         held_out = set(grp["item_id"].values)
         forbidden = seen_train | held_out
         negative_pool = [it for it in all_items if it not in forbidden]
+
         if len(negative_pool) > n_negative:
             neg_idx = rng.choice(len(negative_pool), size=n_negative, replace=False)
             negatives = [negative_pool[i] for i in neg_idx]
         else:
             negatives = negative_pool
 
-        candidates = list(relevant_items) + negatives
+        # IMPORTANT FIX:
+        # Previously this was:
+        #     candidates = list(relevant_items) + negatives
+        #
+        # That placed relevant items first. Since Python sorting is stable,
+        # a constant-score model like GlobalMean kept those relevant items
+        # at the top when all scores were tied, producing fake high P@10/NDCG@10.
+        #
+        # We now shuffle candidates and add a random tie-breaker below.
+        candidates = list(set(relevant_items) | set(negatives))
+        rng.shuffle(candidates)
 
         # score and rank
-        scored = [(it, score_fn(user_id, it)) for it in candidates]
-        scored.sort(key=lambda x: x[1], reverse=True)
-        ranked = [it for it, _ in scored]
+        # The third value is a random tie-breaker used only when scores are equal.
+        # This preserves normal ranking behaviour for real models while making
+        # constant-score baselines fair.
+        scored = [(it, score_fn(user_id, it), rng.random()) for it in candidates]
+        scored.sort(key=lambda x: (x[1], x[2]), reverse=True)
+
+        ranked = [it for it, _, _ in scored]
         top_k = ranked[:k]
         all_recs.append(top_k)
 
